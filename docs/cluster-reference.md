@@ -578,7 +578,7 @@ Tests: `sh reap_test.sh` (pure-shell stubs, no cluster needed). Must pass under 
 |---|---|
 | Namespace | `longhorn-system` |
 | Source | OCIRepository — `oci://harbor.vollminlab.com/vollminlab/charts/longhorn-rebalancing-controller` |
-| Chart tag | `0.4.0` |
+| Chart tag | `0.4.1` |
 | Purpose | In-house Go controller that evens replica distribution across nodes |
 | Verified | Convergence 2026-07-25 — peak node utilization 90.8% → 74.0% |
 
