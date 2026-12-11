@@ -38,6 +38,13 @@ spec:
   #
   # Labels are mutable, so this patches the existing PVC in place on the next
   # reconcile — no rebind, no data movement.
+  #
+  # The second patch makes Reloader restart harbor-nginx when cert-manager
+  # renews harbor-tls. nginx reads the certificate from a mounted file once, at
+  # start. On 2026-11-11 the secret was renewed, but the pod (started 10-16)
+  # kept serving the old certificate until it expired on 2026-12-11 01:05 UTC.
+  # Every Flux OCIRepository pulling from Harbor then failed TLS verification.
+  # The chart has no deployment-annotation value for nginx, hence the patch.
   postRenderers:
     - kustomize:
         patches:
@@ -51,3 +58,13 @@ spec:
                 name: harbor-registry
                 labels:
                   backup.vollminlab.com/volsync: "true"
+          - target:
+              kind: Deployment
+              name: harbor-nginx
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: harbor-nginx
+                annotations:
+                  secret.reloader.stakater.com/reload: harbor-tls
